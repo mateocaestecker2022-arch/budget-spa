@@ -1,6 +1,15 @@
 # CHECKPOINT — Gestionnaire de Budget Personnel
 
-## État actuel : Session 2026-06-25 — TERMINÉ ✅
+## État actuel : Session 2026-07-09 — TERMINÉ ✅
+
+---
+
+### 2026-07-09 — Carte Comparaison inversée
+- [x] **Carte Comparaison inversée** : la valeur du **mois en cours** est désormais affichée en gros (titre de la carte = mois en cours) ; le mois précédent + la variation sont affichés en petit sur chaque ligne (`{mois} : {valeur} ({±delta})`) au lieu de la valeur du mois précédent en gros
+- [x] Cache-buster : `app.js?v=14`
+- [x] Tests Playwright en local — PASS (carte visible, valeurs mois en cours 1 070 € / 930 € / 1 968 € en gros, ligne "juin 2026 : … (+delta)", aucune erreur console)
+
+> Le retrait du champ "Remboursement mensuel (€)" avait déjà été effectué dans une session antérieure (formule sans `dette`, avec `essence`).
 
 ---
 

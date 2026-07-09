@@ -607,7 +607,8 @@ function updateCompare(current) {
   const prev = history[lastKey];
 
   el.compareSection().hidden = false;
-  el.compareMonthLabel().textContent = periodLabel(lastKey);
+  const prevLabel = periodLabel(lastKey);
+  el.compareMonthLabel().textContent = periodLabel(currentPeriodKey(resetDay));
 
   const fields = [
     { id: 'totalCharges', label: 'totalCharges', format: fmt },
@@ -620,12 +621,18 @@ function updateCompare(current) {
     const curVal  = current[label] ?? 0;
     const delta   = curVal - prevVal;
 
-    document.getElementById(`cmp-${id}`).textContent = format(prevVal);
+    // Valeur du mois en cours affichée en gros
+    document.getElementById(`cmp-${id}`).textContent = format(curVal);
 
+    // Mois précédent + variation affichés en petit
     const dltEl = document.getElementById(`dlt-${id}`);
-    if (delta === 0) { dltEl.textContent = '='; dltEl.className = 'compare-delta'; return; }
+    if (delta === 0) {
+      dltEl.textContent = `${prevLabel} : ${format(prevVal)} (=)`;
+      dltEl.className = 'compare-delta';
+      return;
+    }
     const sign = delta > 0 ? '+' : '';
-    dltEl.textContent = sign + fmt(delta);
+    dltEl.textContent = `${prevLabel} : ${format(prevVal)} (${sign}${fmt(delta)})`;
     dltEl.className = 'compare-delta ' + (delta > 0 ? 'delta--up' : 'delta--down');
   });
 }
