@@ -17,7 +17,7 @@ let subs = [];
 let goals = [];
 let resetDay = 1;
 
-const ids = ['salaire', 'loyer', 'nourriture', 'assurance', 'essence', 'facture', 'autres', 'sousDecote', 'detteRestante', 'detteRemboursementExtra', 'chargesPonctuelles', 'prime', 'primeMontantEpargne', 'primeMontantSousDecote', 'primeMontantReste', 'primeMontantDette', 'dispatchPctSousDecote', 'dispatchPctDette'];
+const ids = ['salaire', 'loyer', 'nourriture', 'assurance', 'essence', 'facture', 'autres', 'sousDecote', 'detteRestante', 'detteRemboursementExtra', 'chargesPonctuelles', 'misDeCoteMois', 'prime', 'primeMontantEpargne', 'primeMontantSousDecote', 'primeMontantReste', 'primeMontantDette', 'dispatchPctSousDecote', 'dispatchPctDette'];
 
 const el = {
   salaire:              () => document.getElementById('salaire'),
@@ -356,6 +356,7 @@ function compute() {
   const sousDecote = val('sousDecote');
   const detteRestante = val('detteRestante');
   const chargesPonctuelles = val('chargesPonctuelles');
+  const misDeCoteMois = val('misDeCoteMois');
   const abonnements = subsTotalAmount();
 
   const prime                  = val('prime');
@@ -366,7 +367,7 @@ function compute() {
   const primeMontantTotal      = primeMontantEpargne + primeMontantSousDecote + primeMontantReste + primeMontantDette;
 
   const totalCharges = loyer + nourriture + assurance + essence + facture + autres + abonnements;
-  const resteAVivre  = salaire - totalCharges - chargesPonctuelles;
+  const resteAVivre  = salaire - totalCharges - chargesPonctuelles - misDeCoteMois;
 
   const dispatchPctSousDecote = val('dispatchPctSousDecote');
   const dispatchPctDette      = val('dispatchPctDette');
@@ -378,7 +379,7 @@ function compute() {
   const capaciteEpargne = salaire - totalCharges;
 
   return {
-    salaire, loyer, nourriture, assurance, essence, facture, autres, sousDecote, detteRestante, chargesPonctuelles, abonnements,
+    salaire, loyer, nourriture, assurance, essence, facture, autres, sousDecote, detteRestante, chargesPonctuelles, misDeCoteMois, abonnements,
     totalCharges, resteAVivre,
     prime, primeMontantEpargne, primeMontantSousDecote, primeMontantReste, primeMontantDette, primeMontantTotal,
     capaciteEpargne,
@@ -405,6 +406,9 @@ function updateDOM(data) {
 
   const rembourseCeMoisEl = document.getElementById('rembourseCeMoisDisplay');
   if (rembourseCeMoisEl) rembourseCeMoisEl.textContent = fmt(data.chargesPonctuelles);
+
+  const misDeCoteMoisEl = document.getElementById('misDeCoteMoisDisplay');
+  if (misDeCoteMoisEl) misDeCoteMoisEl.textContent = fmt(data.misDeCoteMois);
 }
 
 // ── Remboursement ponctuel de dette ────────────────────────────
@@ -457,7 +461,9 @@ function applyDispatch() {
   el.detteRestante().value = newDetteRestante || '';
   document.getElementById('dispatchPctSousDecote').value = '';
   document.getElementById('dispatchPctDette').value = '';
-  document.getElementById('chargesPonctuelles').value = val('chargesPonctuelles') + dispatchAmtSousDecote + dispatchAmtDette;
+  // Sous de côté et dette suivis séparément : seul le remboursement de dette est annulable vers Dette restante
+  document.getElementById('chargesPonctuelles').value = val('chargesPonctuelles') + dispatchAmtDette;
+  document.getElementById('misDeCoteMois').value      = val('misDeCoteMois') + dispatchAmtSousDecote;
   refresh();
 }
 
@@ -502,12 +508,12 @@ function updateGoal(data) {
 
 // ── Graphique Chart.js ─────────────────────────────────────────
 function updateChart(data) {
-  const { loyer, nourriture, assurance, essence, facture, autres, abonnements, chargesPonctuelles, resteAVivre } = data;
+  const { loyer, nourriture, assurance, essence, facture, autres, abonnements, chargesPonctuelles, misDeCoteMois, resteAVivre } = data;
 
   const restePositif = Math.max(0, resteAVivre);
-  const labels = ['Loyer', 'Nourriture', 'Assurance', 'Essence', 'Factures', 'Autres', 'Abonnements', 'Remboursements', 'Reste à vivre'];
-  const values = [loyer, nourriture, assurance, essence, facture, autres, abonnements, chargesPonctuelles, restePositif];
-  const colors = ['#4f46e5', '#f59e0b', '#10b981', '#f97316', '#8b5cf6', '#14b8a6', '#0ea5e9', '#dc2626', '#a3e635'];
+  const labels = ['Loyer', 'Nourriture', 'Assurance', 'Essence', 'Factures', 'Autres', 'Abonnements', 'Remboursements', 'Mis de côté', 'Reste à vivre'];
+  const values = [loyer, nourriture, assurance, essence, facture, autres, abonnements, chargesPonctuelles, misDeCoteMois, restePositif];
+  const colors = ['#4f46e5', '#f59e0b', '#10b981', '#f97316', '#8b5cf6', '#14b8a6', '#0ea5e9', '#dc2626', '#16a34a', '#a3e635'];
 
   if (chart) {
     chart.data.labels = labels;
@@ -696,7 +702,7 @@ function restore() {
 }
 
 // ── Réinitialisation du mois ───────────────────────────────────
-const RESET_IDS = ['salaire', 'prime', 'primeMontantEpargne', 'primeMontantSousDecote', 'primeMontantReste', 'primeMontantDette', 'dispatchPctSousDecote', 'dispatchPctDette', 'chargesPonctuelles'];
+const RESET_IDS = ['salaire', 'prime', 'primeMontantEpargne', 'primeMontantSousDecote', 'primeMontantReste', 'primeMontantDette', 'dispatchPctSousDecote', 'dispatchPctDette', 'chargesPonctuelles', 'misDeCoteMois'];
 
 function reset() {
   RESET_IDS.forEach(id => { document.getElementById(id).value = ''; });

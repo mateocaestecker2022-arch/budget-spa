@@ -14,10 +14,13 @@ Application web monopage (SPA) de suivi budgétaire mensuel, 100 % côté client
 ## Règles de calcul (impératives)
 ```
 Total charges        = Loyer + Nourriture + Assurance + Essence + Factures + Autres + Abonnements
-Charges ponctuelles  = cumul mensuel des remboursements ponctuels de dette + répartitions appliquées
-Reste à vivre        = Salaire − Total charges − Charges ponctuelles
+Charges ponctuelles  = cumul mensuel des remboursements de dette (ponctuels + part Dette des répartitions appliquées)
+Mis de côté ce mois  = cumul mensuel de la part Sous de côté des répartitions appliquées
+Reste à vivre        = Salaire − Total charges − Charges ponctuelles − Mis de côté ce mois
 Alerte               = si Reste à vivre < 0
 ```
+
+> Ne jamais mélanger Charges ponctuelles et Mis de côté : « Annuler un remboursement » renvoie Charges ponctuelles dans Dette restante.
 
 ## Exigences fonctionnelles v1.0
 | Code | Exigence | Priorité |

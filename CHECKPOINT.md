@@ -1,6 +1,17 @@
 # CHECKPOINT — Gestionnaire de Budget Personnel
 
-## État actuel : Session 2026-07-09 — TERMINÉ ✅
+## État actuel : Session 2026-10-02 — TERMINÉ ✅
+
+---
+
+### 2026-10-02 — Bug fix : mettre de côté créait une dette
+- [x] **Bug** : "Appliquer la répartition" ajoutait la part Sous de côté au même accumulateur (`chargesPonctuelles`) que les remboursements de dette → elle s'affichait dans "Remboursé ce mois", dans le segment "Remboursements" du graphique, et le bouton "Annuler" (Corriger un remboursement) la rajoutait à Dette restante
+- [x] Nouvel accumulateur caché `misDeCoteMois` (persisté, remis à zéro chaque mois) ; `chargesPonctuelles` ne contient plus que la dette ; Reste à vivre soustrait les deux (formule inchangée en résultat)
+- [x] Affichage "Mis de côté ce mois" dans la carte Répartition + segment "Mis de côté" dans le graphique
+- [x] Cache-buster : `app.js?v=15`
+- [x] Tests Playwright en local (Supabase simulé, le projet Supabase réel répond 521 / probablement en pause) — PASS (100 % sous de côté + Annuler → dette inchangée, persistance après reload, aucun débordement mobile, aucune erreur console)
+- [ ] ⚠️ Projet Supabase en panne (521) au 2026-10-02 — à relancer depuis le dashboard
+- [ ] `CLAUDE.md` décrit encore l'appli comme sans backend alors que les comptes Supabase existent
 
 ---
 

@@ -304,6 +304,11 @@
       </div>
 
       <button class="btn-apply-dispatch" id="btnAppliquerDispatch" type="button">Appliquer la répartition</button>
+
+      <div class="result-item result-item--wide">
+        <span class="result-label">Mis de côté ce mois</span>
+        <span class="result-value" id="misDeCoteMoisDisplay">0 €</span>
+      </div>
     </section>
 
     <!-- Comparaison mois précédent -->
@@ -330,9 +335,11 @@
 
   <!-- Accumulateur de charges ponctuelles du mois (caché, persisté via localStorage) -->
   <input type="hidden" id="chargesPonctuelles">
+  <!-- Montants envoyés vers Sous de côté ce mois via la répartition (caché, persisté via localStorage) -->
+  <input type="hidden" id="misDeCoteMois">
 
   </main>
 
-  <script src="app.js?v=14"></script>
+  <script src="app.js?v=15"></script>
 </body>
 </html>
