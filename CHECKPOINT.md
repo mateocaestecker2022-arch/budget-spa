@@ -10,8 +10,14 @@
 - [x] Affichage "Mis de côté ce mois" dans la carte Répartition + segment "Mis de côté" dans le graphique
 - [x] Cache-buster : `app.js?v=15`
 - [x] Tests Playwright en local (Supabase simulé, le projet Supabase réel répond 521 / probablement en pause) — PASS (100 % sous de côté + Annuler → dette inchangée, persistance après reload, aucun débordement mobile, aucune erreur console)
-- [ ] ⚠️ Projet Supabase en panne (521) au 2026-10-02 — à relancer depuis le dashboard
-- [ ] `CLAUDE.md` décrit encore l'appli comme sans backend alors que les comptes Supabase existent
+- [x] Commit `21b14dd` poussé sur GitHub, GitHub Pages redéployé (`app.js?v=15` servi en ligne)
+- [x] **Supabase relancé** : le projet était en pause (HTTP 521) après ~3 mois d'inactivité (offre gratuite = pause après ~1 semaine sans activité) ; relancé via le dashboard (Restore project) → `/auth/v1/health` et `/rest/v1/budget_data` répondent 200
+- [x] Tests Playwright sur le site en ligne — PASS (écran de connexion OK, faux login → "Email ou mot de passe incorrect.", scénario mis de côté + Annuler → dette inchangée, aucune erreur console)
+- [x] Vérifié par l'utilisateur avec son vrai compte : ça marche
+- [ ] `CLAUDE.md` décrit encore l'appli comme sans backend (« 100 % côté client », « Comptes utilisateurs » hors périmètre) alors que les comptes Supabase existent
+- [ ] Optionnel : ping automatique quotidien de Supabase pour éviter la mise en pause
+
+> 💡 Si la connexion ne marche plus : tester d'abord `https://pgocmfqnatzsxyihkjra.supabase.co/auth/v1/health` — un 521 = projet Supabase en pause, à relancer depuis le dashboard.
 
 ---
 
