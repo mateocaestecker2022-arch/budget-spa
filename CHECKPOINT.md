@@ -16,6 +16,7 @@
 - [x] **Fix mobile** : `.subs-name` sans `min-width: 0` poussait le bouton × hors de la carte à 375 px (Abonnements aussi) → corrigé
 - [x] Cache-buster : `app.js?v=17`, `style.css?v=5`
 - [x] Tests Playwright en local (Supabase simulé, 1280 + 375) — 24/24 PASS (ajout/suppression placements, totaux 150 / 2 150 €, Total charges 870 €, graphique, persistance + état replié, migration ancien champ, report Déjà investi 1 000 + 200 → 1 200 au changement de période, aucun débordement, aucune erreur console)
+- [x] Commit `39f448b` poussé, GitHub Pages redéployé (`app.js?v=17`, `style.css?v=5`) — 24/24 PASS rejoués sur le site en ligne
 - [ ] **Bug existant signalé, non corrigé (attente accord)** : au changement automatique de période, les charges fixes (loyer, nourriture, factures…) repartent vides — seuls Sous de côté / Dette restante / Déjà investi sont reportés
 
 > ⚠️ GitHub désactive les workflows planifiés après 60 jours sans activité sur le dépôt (email envoyé, réactivation en un clic dans l'onglet Actions).
