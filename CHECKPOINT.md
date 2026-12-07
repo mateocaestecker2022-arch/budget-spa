@@ -4,6 +4,17 @@
 
 ---
 
+### 2026-12-07 — Résumé de la session (état final)
+- **Supabase** relancé + ping quotidien automatique via GitHub Actions (`.github/workflows/keepalive.yml`)
+- **Carte Trading** (version finale, `app.js?v=21`) :
+  - liste des comptes de trade → **Gagné ce mois** = somme (hors budget salaire : ni Total charges ni Reste à vivre)
+  - **Dispatch du gain** en € : Capital perso / De côté (→ Sous de côté) / Bourse / Voyage → cumuls persistants ; **Reste à dispatcher** = Gagné ce mois − déjà dispatché ; dispatch en plusieurs fois, jamais au-delà du reste
+  - **Déjà gagné** + **Total gagné** (cumul, reporté chaque mois)
+- **Fix** : les charges fixes sont maintenant reportées au changement automatique de mois (même règle que le reset manuel)
+- **Fix mobile** : bouton × des lignes Abonnements / Trading qui sortait de la carte
+- Formule impérative finale : `Total charges = Loyer + Nourriture + Assurance + Essence + Factures + Autres + Abonnements` (inchangée par rapport au début de session)
+- Les étapes intermédiaires ci-dessous (Investissement dans Mes données, carte Investissement, Compte de trade avec capital/retrait) ont été remplacées par la version finale
+
 ### 2026-12-07 — Supabase relancé + ping automatique quotidien
 - [x] Supabase de nouveau en pause (domaine introuvable puis HTTP 521) après ~2 mois d'inactivité → relancé via le dashboard (Restore project) → `/auth/v1/health` et `/rest/v1/budget_data` répondent 200
 - [x] Workflow GitHub Actions `.github/workflows/keepalive.yml` : ping quotidien de `budget_data` (06:17 UTC) avec la clé publishable, tourne sur les serveurs GitHub (indépendant du PC) ; échoue avec un message clair si Supabase ne répond pas 200 ; lançable à la main (`workflow_dispatch`)
@@ -137,6 +148,9 @@
 | + | Charges ponctuelles (impact sur Reste à vivre) | ✅ Terminé |
 | + | Fix sync Supabase (saved_at + appInitialized) | ✅ Terminé |
 | + | Audit approfondi + corrections critiques | ✅ Terminé |
+| + | Ping quotidien Supabase (GitHub Actions) | ✅ Terminé |
+| + | Carte Trading (gains des comptes + dispatch) | ✅ Terminé |
+| + | Report des charges fixes au changement de mois | ✅ Terminé |
 
 ### 2026-06-25 (suite) — Légende remboursements + correction ponctuelle
 
