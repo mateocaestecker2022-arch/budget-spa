@@ -809,13 +809,14 @@ function archiveAndReset() {
     saveHistory(history);
 
     localStorage.removeItem(STORAGE_KEY);
+    // Même règle que le reset manuel : tout ce qui n'est pas dans RESET_IDS est reporté
+    // (charges fixes, capital du compte de trade, cumuls…)
+    ids.forEach(id => {
+      if (!RESET_IDS.includes(id)) document.getElementById(id).value = stored.fields?.[id] ?? '';
+    });
     document.getElementById('sousDecote').value    = sousDecoteReportee    || '';
     document.getElementById('detteRestante').value = detteRestanteReportee || '';
     document.getElementById('dejaInvesti').value   = dejaInvestiReporte    || '';
-    // Compte de trade : capital et cumuls persistent d'un mois à l'autre
-    ['tradeCapital', 'cumulPerso', 'cumulBourse', 'cumulVoyage'].forEach(id => {
-      document.getElementById(id).value = stored.fields?.[id] || '';
-    });
   } catch {}
 }
 

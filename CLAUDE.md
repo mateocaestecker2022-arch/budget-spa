@@ -58,7 +58,7 @@ Alerte               = si Reste à vivre < 0
 
 ## Période et réinitialisation
 - La période budgétaire démarre au jour `resetDay` (1 à 28) ; clé de période `YYYY-MM-DD`.
-- Au changement de période, le mois est archivé dans `budgetHistory` ; Sous de côté, Dette restante, Capital du compte de trade et cumuls des retraits sont reportés, Investi ce mois s'ajoute à Déjà investi, le reste est remis à zéro (y compris, à ce jour, les charges fixes — seul le reset manuel les conserve).
+- Au changement de période, le mois est archivé dans `budgetHistory` ; Sous de côté, Dette restante, Capital du compte de trade et cumuls des retraits sont reportés, Investi ce mois s'ajoute à Déjà investi ; comme au reset manuel, seuls les champs de `RESET_IDS` sont remis à zéro, tout le reste (dont les charges fixes) est reporté.
 - Champs remis à zéro (`RESET_IDS`) : salaire, prime et sa répartition, % de répartition, `chargesPonctuelles`, `misDeCoteMois`, retrait du compte de trade et sa répartition.
 - Persistent indépendamment du reset : Sous de côté, Dette restante, Déjà investi, Capital du compte de trade, cumuls Capital perso / Bourse / Voyage, Abonnements, Placements (Investissement), Objectifs d'épargne.
 
