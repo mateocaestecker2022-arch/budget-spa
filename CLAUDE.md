@@ -29,9 +29,9 @@ Application web monopage (SPA) de suivi budgétaire mensuel, en JavaScript vanil
 
 ## Règles de calcul (impératives)
 ```
-Total charges        = Loyer + Nourriture + Assurance + Essence + Factures + Investissement + Autres + Abonnements
-Investissement       = somme des placements de la carte Investissement (Investi ce mois)
-Total investi        = Déjà investi + Investi ce mois
+Total charges        = Loyer + Nourriture + Assurance + Essence + Factures + Autres + Abonnements
+Gagné ce mois        = somme des gains de la carte Trading (hors budget salaire : ni charge, ni revenu)
+Total gagné          = Déjà gagné + Gagné ce mois
 Charges ponctuelles  = cumul mensuel des remboursements de dette (ponctuels + part Dette des répartitions appliquées)
 Mis de côté ce mois  = cumul mensuel de la part Sous de côté des répartitions appliquées
 Reste à vivre        = Salaire − Total charges − Charges ponctuelles − Mis de côté ce mois
@@ -48,7 +48,7 @@ Alerte               = si Reste à vivre < 0
 | Mon budget | Total charges, reste à vivre, alerte si négatif, graphique de répartition (Chart.js) |
 | Objectifs d'épargne | Plusieurs objectifs long terme (nom + cible), progression à partir de Sous de côté, temps restant estimé via la Capacité d'épargne |
 | Abonnements | Liste dynamique (nom + montant), total inclus dans Total charges |
-| Investissement | Liste de placements (nom + montant mensuel), « Investi ce mois » inclus dans Total charges ; « Déjà investi » (cumul persistant) + « Total investi » ; bloc **Compte de trade** : capital du compte, retrait du mois réparti en € entre Capital perso / De côté / Bourse / Voyage, bouton Appliquer (capital − retrait, De côté → Sous de côté, les 3 autres → cumuls persistants). Le retrait est hors budget salaire : il ne touche ni Total charges ni Reste à vivre |
+| Trading | Liste de gains du mois (nom + montant, clé `budgetInvestments`), « Gagné ce mois » hors Total charges ; « Déjà gagné » (cumul persistant, id `dejaInvesti`) + « Total gagné » ; bloc **Compte de trade** : capital du compte, retrait du mois réparti en € entre Capital perso / De côté / Bourse / Voyage, bouton Appliquer (capital − retrait, De côté → Sous de côté, les 3 autres → cumuls persistants). Le retrait est hors budget salaire : il ne touche ni Total charges ni Reste à vivre |
 | Dette | Dette restante (persistante), remboursement ponctuel, « Remboursé ce mois », correction / annulation d'un remboursement |
 | Prime | Montant ponctuel réparti en € entre Épargne / Sous de côté / Reste à vivre / Dette, bouton Appliquer |
 | Répartition du reste à vivre | Répartition en % entre Sous de côté et Dette, bouton Appliquer, « Mis de côté ce mois » |
@@ -58,9 +58,9 @@ Alerte               = si Reste à vivre < 0
 
 ## Période et réinitialisation
 - La période budgétaire démarre au jour `resetDay` (1 à 28) ; clé de période `YYYY-MM-DD`.
-- Au changement de période, le mois est archivé dans `budgetHistory` ; Sous de côté, Dette restante, Capital du compte de trade et cumuls des retraits sont reportés, Investi ce mois s'ajoute à Déjà investi ; comme au reset manuel, seuls les champs de `RESET_IDS` sont remis à zéro, tout le reste (dont les charges fixes) est reporté.
+- Au changement de période, le mois est archivé dans `budgetHistory` ; Sous de côté, Dette restante, Capital du compte de trade et cumuls des retraits sont reportés, Gagné ce mois s'ajoute à Déjà gagné ; comme au reset manuel, seuls les champs de `RESET_IDS` sont remis à zéro, tout le reste (dont les charges fixes) est reporté.
 - Champs remis à zéro (`RESET_IDS`) : salaire, prime et sa répartition, % de répartition, `chargesPonctuelles`, `misDeCoteMois`, retrait du compte de trade et sa répartition.
-- Persistent indépendamment du reset : Sous de côté, Dette restante, Déjà investi, Capital du compte de trade, cumuls Capital perso / Bourse / Voyage, Abonnements, Placements (Investissement), Objectifs d'épargne.
+- Persistent indépendamment du reset : Sous de côté, Dette restante, Déjà gagné, Capital du compte de trade, cumuls Capital perso / Bourse / Voyage, Abonnements, Gains (carte Trading), Objectifs d'épargne.
 
 ## Exigences non fonctionnelles
 - Recalcul instantané < 100 ms à chaque saisie

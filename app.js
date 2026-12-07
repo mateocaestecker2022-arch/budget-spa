@@ -183,7 +183,7 @@ function migrateOldInvestField() {
   try {
     const old = parseFloat(JSON.parse(localStorage.getItem(STORAGE_KEY))?.fields?.investissement);
     if (old > 0) {
-      invests = [{ id: Date.now() + Math.random().toString(36).slice(2), name: 'Investissement', amount: String(old) }];
+      invests = [{ id: Date.now() + Math.random().toString(36).slice(2), name: 'Gain', amount: String(old) }];
       saveInvests();
     }
   } catch {}
@@ -196,7 +196,7 @@ function renderInvests() {
   if (invests.length === 0) {
     const p = document.createElement('p');
     p.className = 'subs-empty';
-    p.textContent = 'Aucun placement — ajoute-en un ci-dessous.';
+    p.textContent = 'Aucun gain — ajoute-en un ci-dessous.';
     list.appendChild(p);
     return;
   }
@@ -208,9 +208,9 @@ function renderInvests() {
     const nameInput = document.createElement('input');
     nameInput.type = 'text';
     nameInput.className = 'subs-name';
-    nameInput.placeholder = 'ex: PEA';
+    nameInput.placeholder = 'ex: Trade';
     nameInput.value = inv.name;
-    nameInput.setAttribute('aria-label', 'Nom du placement');
+    nameInput.setAttribute('aria-label', 'Nom de la source de gain');
     nameInput.addEventListener('input', () => { inv.name = nameInput.value; saveInvests(); });
 
     const amountInput = document.createElement('input');
@@ -220,13 +220,13 @@ function renderInvests() {
     amountInput.step = '1';
     amountInput.placeholder = 'ex: 100';
     amountInput.value = inv.amount;
-    amountInput.setAttribute('aria-label', 'Montant mensuel du placement (€)');
+    amountInput.setAttribute('aria-label', 'Montant gagné ce mois (€)');
     amountInput.addEventListener('input', () => { inv.amount = amountInput.value; saveInvests(); refresh(); });
 
     const removeBtn = document.createElement('button');
     removeBtn.type = 'button';
     removeBtn.className = 'subs-remove';
-    removeBtn.setAttribute('aria-label', 'Supprimer ce placement');
+    removeBtn.setAttribute('aria-label', 'Supprimer ce gain');
     removeBtn.textContent = '×';
     removeBtn.addEventListener('click', () => {
       invests = invests.filter(i => i.id !== inv.id);
@@ -472,6 +472,7 @@ function compute() {
   const assurance  = val('assurance');
   const essence    = val('essence');
   const facture    = val('facture');
+  // « Gagné ce mois » (gains du trading) : hors budget salaire, n'entre pas dans Total charges
   const investissement = investTotalAmount();
   const autres     = val('autres');
   const sousDecote = val('sousDecote');
@@ -488,7 +489,7 @@ function compute() {
   const primeMontantDette      = val('primeMontantDette');
   const primeMontantTotal      = primeMontantEpargne + primeMontantSousDecote + primeMontantReste + primeMontantDette;
 
-  const totalCharges = loyer + nourriture + assurance + essence + facture + investissement + autres + abonnements;
+  const totalCharges = loyer + nourriture + assurance + essence + facture + autres + abonnements;
   const resteAVivre  = salaire - totalCharges - chargesPonctuelles - misDeCoteMois;
 
   const dispatchPctSousDecote = val('dispatchPctSousDecote');
@@ -630,12 +631,12 @@ function updateGoal(data) {
 
 // ── Graphique Chart.js ─────────────────────────────────────────
 function updateChart(data) {
-  const { loyer, nourriture, assurance, essence, facture, investissement, autres, abonnements, chargesPonctuelles, misDeCoteMois, resteAVivre } = data;
+  const { loyer, nourriture, assurance, essence, facture, autres, abonnements, chargesPonctuelles, misDeCoteMois, resteAVivre } = data;
 
   const restePositif = Math.max(0, resteAVivre);
-  const labels = ['Loyer', 'Nourriture', 'Assurance', 'Essence', 'Factures', 'Investissement', 'Autres', 'Abonnements', 'Remboursements', 'Mis de côté', 'Reste à vivre'];
-  const values = [loyer, nourriture, assurance, essence, facture, investissement, autres, abonnements, chargesPonctuelles, misDeCoteMois, restePositif];
-  const colors = ['#4f46e5', '#f59e0b', '#10b981', '#f97316', '#8b5cf6', '#ec4899', '#14b8a6', '#0ea5e9', '#dc2626', '#16a34a', '#a3e635'];
+  const labels = ['Loyer', 'Nourriture', 'Assurance', 'Essence', 'Factures', 'Autres', 'Abonnements', 'Remboursements', 'Mis de côté', 'Reste à vivre'];
+  const values = [loyer, nourriture, assurance, essence, facture, autres, abonnements, chargesPonctuelles, misDeCoteMois, restePositif];
+  const colors = ['#4f46e5', '#f59e0b', '#10b981', '#f97316', '#8b5cf6', '#14b8a6', '#0ea5e9', '#dc2626', '#16a34a', '#a3e635'];
 
   if (chart) {
     chart.data.labels = labels;
@@ -794,7 +795,7 @@ function archiveAndReset() {
 
     const sousDecoteReportee    = stored.sousDecote    ?? 0;
     const detteRestanteReportee = stored.detteRestante ?? 0;
-    // Investi ce mois s'ajoute au cumul « Déjà investi »
+    // Gagné ce mois s'ajoute au cumul « Déjà gagné » (id interne dejaInvesti)
     const dejaInvestiReporte    = (parseFloat(stored.fields?.dejaInvesti) || 0) + (stored.investissement ?? 0);
 
     const history = loadHistory();

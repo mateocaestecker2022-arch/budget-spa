@@ -262,25 +262,25 @@
       <button class="btn-apply-prime" id="btnAppliquerPrime" type="button">Appliquer la répartition</button>
     </section>
 
-    <!-- Investissement -->
-    <section class="card collapsible-section" id="investSection" aria-label="Investissement">
+    <!-- Trading (gains du mois + compte de trade) -->
+    <section class="card collapsible-section" id="investSection" aria-label="Trading">
       <h2 class="card-title card-title--collapsible" onclick="toggleSection('investSection')">
-        Investissement <span class="card-chevron">▼</span>
+        Trading <span class="card-chevron">▼</span>
       </h2>
       <div class="card-body">
         <div class="card-body-inner">
           <div class="subs-list" id="investList"></div>
-          <button class="btn-add-sub" id="btnAddInvest" type="button">+ Ajouter un placement</button>
+          <button class="btn-add-sub" id="btnAddInvest" type="button">+ Ajouter un gain</button>
           <div class="subs-total-row">
-            <span class="result-label">Investi ce mois</span>
+            <span class="result-label">Gagné ce mois</span>
             <span class="result-value" id="investMoisDisplay">0 €</span>
           </div>
           <div class="form-group">
-            <label for="dejaInvesti">Déjà investi (avant ce mois) (€)</label>
+            <label for="dejaInvesti">Déjà gagné (avant ce mois) (€)</label>
             <input type="number" id="dejaInvesti" min="0" step="1" placeholder="ex: 2000" />
           </div>
           <div class="subs-total-row">
-            <span class="result-label">Total investi</span>
+            <span class="result-label">Total gagné</span>
             <span class="result-value" id="investTotalDisplay">0 €</span>
           </div>
 
@@ -413,6 +413,6 @@
 
   </main>
 
-  <script src="app.js?v=19"></script>
+  <script src="app.js?v=20"></script>
 </body>
 </html>
