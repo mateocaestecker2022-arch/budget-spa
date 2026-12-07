@@ -8,6 +8,9 @@
 - [x] Supabase de nouveau en pause (domaine introuvable puis HTTP 521) après ~2 mois d'inactivité → relancé via le dashboard (Restore project) → `/auth/v1/health` et `/rest/v1/budget_data` répondent 200
 - [x] Workflow GitHub Actions `.github/workflows/keepalive.yml` : ping quotidien de `budget_data` (06:17 UTC) avec la clé publishable, tourne sur les serveurs GitHub (indépendant du PC) ; échoue avec un message clair si Supabase ne répond pas 200 ; lançable à la main (`workflow_dispatch`)
 - [x] Commit des mises à jour `CLAUDE.md` / `CHECKPOINT.md`
+- [x] **Nouvelle catégorie « Investissement (€) »** dans Mes données (après Factures) : comptée dans Total charges (donc réduit Reste à vivre et Capacité d'épargne), segment rose `#ec4899` dans le graphique, sauvegardée localStorage + Supabase, conservée au changement de mois comme les autres charges fixes ; formule `CLAUDE.md` mise à jour
+- [x] Cache-buster : `app.js?v=16`
+- [x] Tests Playwright en local (Supabase simulé, desktop 1280 + mobile 375) — PASS (2000 − 600 − 120 − 150 → Total charges 870 €, Reste à vivre 1 130 €, segment graphique 150 €, persistance après reload, aucun débordement, aucune erreur console)
 
 > ⚠️ GitHub désactive les workflows planifiés après 60 jours sans activité sur le dépôt (email envoyé, réactivation en un clic dans l'onglet Actions).
 

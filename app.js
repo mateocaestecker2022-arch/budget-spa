@@ -17,7 +17,7 @@ let subs = [];
 let goals = [];
 let resetDay = 1;
 
-const ids = ['salaire', 'loyer', 'nourriture', 'assurance', 'essence', 'facture', 'autres', 'sousDecote', 'detteRestante', 'detteRemboursementExtra', 'chargesPonctuelles', 'misDeCoteMois', 'prime', 'primeMontantEpargne', 'primeMontantSousDecote', 'primeMontantReste', 'primeMontantDette', 'dispatchPctSousDecote', 'dispatchPctDette'];
+const ids = ['salaire', 'loyer', 'nourriture', 'assurance', 'essence', 'facture', 'investissement', 'autres', 'sousDecote', 'detteRestante', 'detteRemboursementExtra', 'chargesPonctuelles', 'misDeCoteMois', 'prime', 'primeMontantEpargne', 'primeMontantSousDecote', 'primeMontantReste', 'primeMontantDette', 'dispatchPctSousDecote', 'dispatchPctDette'];
 
 const el = {
   salaire:              () => document.getElementById('salaire'),
@@ -26,6 +26,7 @@ const el = {
   assurance:            () => document.getElementById('assurance'),
   essence:              () => document.getElementById('essence'),
   facture:              () => document.getElementById('facture'),
+  investissement:       () => document.getElementById('investissement'),
   autres:               () => document.getElementById('autres'),
   sousDecote:           () => document.getElementById('sousDecote'),
   detteRestante:        () => document.getElementById('detteRestante'),
@@ -352,6 +353,7 @@ function compute() {
   const assurance  = val('assurance');
   const essence    = val('essence');
   const facture    = val('facture');
+  const investissement = val('investissement');
   const autres     = val('autres');
   const sousDecote = val('sousDecote');
   const detteRestante = val('detteRestante');
@@ -366,7 +368,7 @@ function compute() {
   const primeMontantDette      = val('primeMontantDette');
   const primeMontantTotal      = primeMontantEpargne + primeMontantSousDecote + primeMontantReste + primeMontantDette;
 
-  const totalCharges = loyer + nourriture + assurance + essence + facture + autres + abonnements;
+  const totalCharges = loyer + nourriture + assurance + essence + facture + investissement + autres + abonnements;
   const resteAVivre  = salaire - totalCharges - chargesPonctuelles - misDeCoteMois;
 
   const dispatchPctSousDecote = val('dispatchPctSousDecote');
@@ -379,7 +381,7 @@ function compute() {
   const capaciteEpargne = salaire - totalCharges;
 
   return {
-    salaire, loyer, nourriture, assurance, essence, facture, autres, sousDecote, detteRestante, chargesPonctuelles, misDeCoteMois, abonnements,
+    salaire, loyer, nourriture, assurance, essence, facture, investissement, autres, sousDecote, detteRestante, chargesPonctuelles, misDeCoteMois, abonnements,
     totalCharges, resteAVivre,
     prime, primeMontantEpargne, primeMontantSousDecote, primeMontantReste, primeMontantDette, primeMontantTotal,
     capaciteEpargne,
@@ -508,12 +510,12 @@ function updateGoal(data) {
 
 // ── Graphique Chart.js ─────────────────────────────────────────
 function updateChart(data) {
-  const { loyer, nourriture, assurance, essence, facture, autres, abonnements, chargesPonctuelles, misDeCoteMois, resteAVivre } = data;
+  const { loyer, nourriture, assurance, essence, facture, investissement, autres, abonnements, chargesPonctuelles, misDeCoteMois, resteAVivre } = data;
 
   const restePositif = Math.max(0, resteAVivre);
-  const labels = ['Loyer', 'Nourriture', 'Assurance', 'Essence', 'Factures', 'Autres', 'Abonnements', 'Remboursements', 'Mis de côté', 'Reste à vivre'];
-  const values = [loyer, nourriture, assurance, essence, facture, autres, abonnements, chargesPonctuelles, misDeCoteMois, restePositif];
-  const colors = ['#4f46e5', '#f59e0b', '#10b981', '#f97316', '#8b5cf6', '#14b8a6', '#0ea5e9', '#dc2626', '#16a34a', '#a3e635'];
+  const labels = ['Loyer', 'Nourriture', 'Assurance', 'Essence', 'Factures', 'Investissement', 'Autres', 'Abonnements', 'Remboursements', 'Mis de côté', 'Reste à vivre'];
+  const values = [loyer, nourriture, assurance, essence, facture, investissement, autres, abonnements, chargesPonctuelles, misDeCoteMois, restePositif];
+  const colors = ['#4f46e5', '#f59e0b', '#10b981', '#f97316', '#8b5cf6', '#ec4899', '#14b8a6', '#0ea5e9', '#dc2626', '#16a34a', '#a3e635'];
 
   if (chart) {
     chart.data.labels = labels;

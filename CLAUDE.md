@@ -29,7 +29,7 @@ Application web monopage (SPA) de suivi budgétaire mensuel, en JavaScript vanil
 
 ## Règles de calcul (impératives)
 ```
-Total charges        = Loyer + Nourriture + Assurance + Essence + Factures + Autres + Abonnements
+Total charges        = Loyer + Nourriture + Assurance + Essence + Factures + Investissement + Autres + Abonnements
 Charges ponctuelles  = cumul mensuel des remboursements de dette (ponctuels + part Dette des répartitions appliquées)
 Mis de côté ce mois  = cumul mensuel de la part Sous de côté des répartitions appliquées
 Reste à vivre        = Salaire − Total charges − Charges ponctuelles − Mis de côté ce mois
@@ -42,7 +42,7 @@ Alerte               = si Reste à vivre < 0
 ## Fonctionnalités
 | Section | Rôle |
 |---|---|
-| Mes données | Salaire net + charges fixes (loyer, nourriture, assurance, essence, factures, autres) |
+| Mes données | Salaire net + charges fixes (loyer, nourriture, assurance, essence, factures, investissement, autres) |
 | Mon budget | Total charges, reste à vivre, alerte si négatif, graphique de répartition (Chart.js) |
 | Objectifs d'épargne | Plusieurs objectifs long terme (nom + cible), progression à partir de Sous de côté, temps restant estimé via la Capacité d'épargne |
 | Abonnements | Liste dynamique (nom + montant), total inclus dans Total charges |
