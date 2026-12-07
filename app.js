@@ -1,6 +1,7 @@
 const STORAGE_KEY    = 'budgetData';
 const HISTORY_KEY    = 'budgetHistory';
 const SUBS_KEY       = 'budgetSubscriptions';
+const INVEST_KEY     = 'budgetInvestments';
 const GOAL_KEY       = 'budgetGoal';
 const RESET_DAY_KEY  = 'budgetResetDay';
 const THEME_KEY      = 'budgetTheme';
@@ -17,7 +18,7 @@ let subs = [];
 let goals = [];
 let resetDay = 1;
 
-const ids = ['salaire', 'loyer', 'nourriture', 'assurance', 'essence', 'facture', 'investissement', 'autres', 'sousDecote', 'detteRestante', 'detteRemboursementExtra', 'chargesPonctuelles', 'misDeCoteMois', 'prime', 'primeMontantEpargne', 'primeMontantSousDecote', 'primeMontantReste', 'primeMontantDette', 'dispatchPctSousDecote', 'dispatchPctDette'];
+const ids = ['salaire', 'loyer', 'nourriture', 'assurance', 'essence', 'facture', 'autres', 'dejaInvesti', 'sousDecote', 'detteRestante', 'detteRemboursementExtra', 'chargesPonctuelles', 'misDeCoteMois', 'prime', 'primeMontantEpargne', 'primeMontantSousDecote', 'primeMontantReste', 'primeMontantDette', 'dispatchPctSousDecote', 'dispatchPctDette'];
 
 const el = {
   salaire:              () => document.getElementById('salaire'),
@@ -26,7 +27,6 @@ const el = {
   assurance:            () => document.getElementById('assurance'),
   essence:              () => document.getElementById('essence'),
   facture:              () => document.getElementById('facture'),
-  investissement:       () => document.getElementById('investissement'),
   autres:               () => document.getElementById('autres'),
   sousDecote:           () => document.getElementById('sousDecote'),
   detteRestante:        () => document.getElementById('detteRestante'),
@@ -159,6 +159,98 @@ function renderSubs() {
     row.append(nameInput, amountInput, removeBtn);
     list.appendChild(row);
   });
+}
+
+// ── Investissement (liste de placements, persistante) ──────────
+let invests = [];
+
+function loadInvests() {
+  try { return JSON.parse(localStorage.getItem(INVEST_KEY)) || []; } catch { return []; }
+}
+
+function saveInvests() {
+  localStorage.setItem(INVEST_KEY, JSON.stringify(invests));
+  syncToCloud(INVEST_KEY, invests);
+}
+
+function investTotalAmount() {
+  return invests.reduce((sum, i) => sum + Math.max(0, parseFloat(i.amount) || 0), 0);
+}
+
+// Reprise de l'ancien champ « Investissement » de Mes données (app.js v16)
+function migrateOldInvestField() {
+  if (localStorage.getItem(INVEST_KEY) !== null) return;
+  try {
+    const old = parseFloat(JSON.parse(localStorage.getItem(STORAGE_KEY))?.fields?.investissement);
+    if (old > 0) {
+      invests = [{ id: Date.now() + Math.random().toString(36).slice(2), name: 'Investissement', amount: String(old) }];
+      saveInvests();
+    }
+  } catch {}
+}
+
+function renderInvests() {
+  const list = document.getElementById('investList');
+  list.innerHTML = '';
+
+  if (invests.length === 0) {
+    const p = document.createElement('p');
+    p.className = 'subs-empty';
+    p.textContent = 'Aucun placement — ajoute-en un ci-dessous.';
+    list.appendChild(p);
+    return;
+  }
+
+  invests.forEach(inv => {
+    const row = document.createElement('div');
+    row.className = 'subs-row';
+
+    const nameInput = document.createElement('input');
+    nameInput.type = 'text';
+    nameInput.className = 'subs-name';
+    nameInput.placeholder = 'ex: PEA';
+    nameInput.value = inv.name;
+    nameInput.setAttribute('aria-label', 'Nom du placement');
+    nameInput.addEventListener('input', () => { inv.name = nameInput.value; saveInvests(); });
+
+    const amountInput = document.createElement('input');
+    amountInput.type = 'number';
+    amountInput.className = 'subs-amount';
+    amountInput.min = '0';
+    amountInput.step = '1';
+    amountInput.placeholder = 'ex: 100';
+    amountInput.value = inv.amount;
+    amountInput.setAttribute('aria-label', 'Montant mensuel du placement (€)');
+    amountInput.addEventListener('input', () => { inv.amount = amountInput.value; saveInvests(); refresh(); });
+
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'subs-remove';
+    removeBtn.setAttribute('aria-label', 'Supprimer ce placement');
+    removeBtn.textContent = '×';
+    removeBtn.addEventListener('click', () => {
+      invests = invests.filter(i => i.id !== inv.id);
+      saveInvests();
+      renderInvests();
+      refresh();
+    });
+
+    row.append(nameInput, amountInput, removeBtn);
+    list.appendChild(row);
+  });
+}
+
+function addInvest() {
+  invests.push({ id: Date.now() + Math.random().toString(36).slice(2), name: '', amount: '' });
+  saveInvests();
+  renderInvests();
+  refresh();
+  document.querySelector('#investList .subs-row:last-child .subs-name')?.focus();
+}
+
+function updateInvest(data) {
+  document.getElementById('investMoisDisplay').textContent  = fmt(data.investissement);
+  document.getElementById('investTotalDisplay').textContent = fmt(data.dejaInvesti + data.investissement);
 }
 
 function addSub() {
@@ -353,13 +445,14 @@ function compute() {
   const assurance  = val('assurance');
   const essence    = val('essence');
   const facture    = val('facture');
-  const investissement = val('investissement');
+  const investissement = investTotalAmount();
   const autres     = val('autres');
   const sousDecote = val('sousDecote');
   const detteRestante = val('detteRestante');
   const chargesPonctuelles = val('chargesPonctuelles');
   const misDeCoteMois = val('misDeCoteMois');
   const abonnements = subsTotalAmount();
+  const dejaInvesti = val('dejaInvesti');
 
   const prime                  = val('prime');
   const primeMontantEpargne    = val('primeMontantEpargne');
@@ -381,7 +474,7 @@ function compute() {
   const capaciteEpargne = salaire - totalCharges;
 
   return {
-    salaire, loyer, nourriture, assurance, essence, facture, investissement, autres, sousDecote, detteRestante, chargesPonctuelles, misDeCoteMois, abonnements,
+    salaire, loyer, nourriture, assurance, essence, facture, investissement, dejaInvesti, autres, sousDecote, detteRestante, chargesPonctuelles, misDeCoteMois, abonnements,
     totalCharges, resteAVivre,
     prime, primeMontantEpargne, primeMontantSousDecote, primeMontantReste, primeMontantDette, primeMontantTotal,
     capaciteEpargne,
@@ -674,6 +767,8 @@ function archiveAndReset() {
 
     const sousDecoteReportee    = stored.sousDecote    ?? 0;
     const detteRestanteReportee = stored.detteRestante ?? 0;
+    // Investi ce mois s'ajoute au cumul « Déjà investi »
+    const dejaInvestiReporte    = (parseFloat(stored.fields?.dejaInvesti) || 0) + (stored.investissement ?? 0);
 
     const history = loadHistory();
     history[storedKey] = {
@@ -681,12 +776,15 @@ function archiveAndReset() {
       resteAVivre:   stored.resteAVivre   ?? 0,
       sousDecote:    sousDecoteReportee,
       detteRestante: detteRestanteReportee,
+      investissement: stored.investissement ?? 0,
+      totalInvesti:  dejaInvestiReporte,
     };
     saveHistory(history);
 
     localStorage.removeItem(STORAGE_KEY);
     document.getElementById('sousDecote').value    = sousDecoteReportee    || '';
     document.getElementById('detteRestante').value = detteRestanteReportee || '';
+    document.getElementById('dejaInvesti').value   = dejaInvestiReporte    || '';
   } catch {}
 }
 
@@ -717,6 +815,7 @@ function refresh() {
   const data = compute();
   updateDOM(data);
   updatePrime(data);
+  updateInvest(data);
   updateGoal(data);
   updateDispatch(data);
   updateChart(data);
@@ -731,7 +830,7 @@ function fmt(n) {
 }
 
 // ── Accordéon ─────────────────────────────────────────────────
-const COLLAPSIBLE_SECTIONS = ['subsSection', 'debtSection'];
+const COLLAPSIBLE_SECTIONS = ['subsSection', 'debtSection', 'investSection'];
 
 function toggleSection(sectionId) {
   document.getElementById(sectionId).classList.toggle('collapsed');
@@ -885,7 +984,7 @@ async function loadFromCloud() {
 }
 
 async function migrateLocalToCloud() {
-  for (const key of [STORAGE_KEY, HISTORY_KEY, SUBS_KEY, GOAL_KEY, RESET_DAY_KEY]) {
+  for (const key of [STORAGE_KEY, HISTORY_KEY, SUBS_KEY, INVEST_KEY, GOAL_KEY, RESET_DAY_KEY]) {
     const raw = localStorage.getItem(key);
     if (raw) {
       try { await syncToCloud(key, JSON.parse(raw)); } catch {}
@@ -902,6 +1001,10 @@ function initAppData() {
   subs = loadSubs();
   renderSubs();
 
+  invests = loadInvests();
+  migrateOldInvestField();
+  renderInvests();
+
   goals = loadGoals();
 
   restoreCollapseState();
@@ -916,6 +1019,8 @@ function clearAppData() {
   ids.forEach(id => { const domEl = document.getElementById(id); if (domEl) domEl.value = ''; });
   subs = [];
   renderSubs();
+  invests = [];
+  renderInvests();
   goals = [];
   if (chart) { chart.destroy(); chart = null; }
 }
@@ -943,6 +1048,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   el.btnReset().addEventListener('click',             reset);
   el.btnAddSub().addEventListener('click',            addSub);
+  document.getElementById('btnAddInvest').addEventListener('click', addInvest);
   el.btnAppliquerDette().addEventListener('click',    applyDebtPayment);
   document.getElementById('btnAnnulerRemboursement').addEventListener('click', annulerRemboursement);
   el.btnAppliquerDispatch().addEventListener('click', applyDispatch);

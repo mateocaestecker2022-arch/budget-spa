@@ -506,7 +506,7 @@ body {
   box-shadow: 0 0 0 3px var(--color-focus-ring);
 }
 
-.subs-name   { flex: 1; }
+.subs-name   { flex: 1; min-width: 0; }
 .subs-amount { width: 90px; flex: none; }
 
 .subs-remove {

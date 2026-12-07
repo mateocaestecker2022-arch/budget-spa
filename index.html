@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gestionnaire de Budget</title>
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=5" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
@@ -84,11 +84,6 @@
       <div class="form-group">
         <label for="facture">Factures (eau, élec, internet…) (€)</label>
         <input type="number" id="facture" min="0" step="1" placeholder="ex: 120" />
-      </div>
-
-      <div class="form-group">
-        <label for="investissement">Investissement (€)</label>
-        <input type="number" id="investissement" min="0" step="1" placeholder="ex: 100" />
       </div>
 
       <div class="form-group">
@@ -267,6 +262,31 @@
       <button class="btn-apply-prime" id="btnAppliquerPrime" type="button">Appliquer la répartition</button>
     </section>
 
+    <!-- Investissement -->
+    <section class="card collapsible-section" id="investSection" aria-label="Investissement">
+      <h2 class="card-title card-title--collapsible" onclick="toggleSection('investSection')">
+        Investissement <span class="card-chevron">▼</span>
+      </h2>
+      <div class="card-body">
+        <div class="card-body-inner">
+          <div class="subs-list" id="investList"></div>
+          <button class="btn-add-sub" id="btnAddInvest" type="button">+ Ajouter un placement</button>
+          <div class="subs-total-row">
+            <span class="result-label">Investi ce mois</span>
+            <span class="result-value" id="investMoisDisplay">0 €</span>
+          </div>
+          <div class="form-group">
+            <label for="dejaInvesti">Déjà investi (avant ce mois) (€)</label>
+            <input type="number" id="dejaInvesti" min="0" step="1" placeholder="ex: 2000" />
+          </div>
+          <div class="subs-total-row">
+            <span class="result-label">Total investi</span>
+            <span class="result-value" id="investTotalDisplay">0 €</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Répartition du reste à vivre -->
     <section class="card card--dispatch" id="dispatchSection" aria-label="Répartition du reste à vivre">
       <h2 class="card-title">Répartition du reste à vivre</h2>
@@ -345,6 +365,6 @@
 
   </main>
 
-  <script src="app.js?v=16"></script>
+  <script src="app.js?v=17"></script>
 </body>
 </html>
