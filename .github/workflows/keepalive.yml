@@ -1,0 +1,27 @@
+# Ping quotidien de Supabase pour éviter la mise en pause du projet gratuit
+# (pause après ~1 semaine sans activité). Tourne sur les serveurs GitHub.
+name: Supabase keepalive
+
+on:
+  schedule:
+    - cron: '17 6 * * *'   # tous les jours à 06:17 UTC
+  workflow_dispatch:        # lancement manuel depuis l'onglet Actions
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase
+        env:
+          SUPABASE_URL: https://pgocmfqnatzsxyihkjra.supabase.co
+          # Clé publishable (publique, déjà dans app.js, protégée par RLS)
+          SUPABASE_KEY: sb_publishable_ps_okVLusVNEmopxXA8s1A_DUFutwlH
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 \
+            -H "apikey: $SUPABASE_KEY" \
+            "$SUPABASE_URL/rest/v1/budget_data?select=key&limit=1")
+          echo "HTTP $code"
+          if [ "$code" != "200" ]; then
+            echo "::error::Supabase répond HTTP $code — projet probablement en pause, à relancer depuis le dashboard (Restore project)"
+            exit 1
+          fi

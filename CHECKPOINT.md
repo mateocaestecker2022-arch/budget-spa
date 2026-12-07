@@ -1,6 +1,15 @@
 # CHECKPOINT — Gestionnaire de Budget Personnel
 
-## État actuel : Session 2026-10-02 — TERMINÉ ✅
+## État actuel : Session 2026-12-07 — TERMINÉ ✅
+
+---
+
+### 2026-12-07 — Supabase relancé + ping automatique quotidien
+- [x] Supabase de nouveau en pause (domaine introuvable puis HTTP 521) après ~2 mois d'inactivité → relancé via le dashboard (Restore project) → `/auth/v1/health` et `/rest/v1/budget_data` répondent 200
+- [x] Workflow GitHub Actions `.github/workflows/keepalive.yml` : ping quotidien de `budget_data` (06:17 UTC) avec la clé publishable, tourne sur les serveurs GitHub (indépendant du PC) ; échoue avec un message clair si Supabase ne répond pas 200 ; lançable à la main (`workflow_dispatch`)
+- [x] Commit des mises à jour `CLAUDE.md` / `CHECKPOINT.md`
+
+> ⚠️ GitHub désactive les workflows planifiés après 60 jours sans activité sur le dépôt (email envoyé, réactivation en un clic dans l'onglet Actions).
 
 ---
 
@@ -14,8 +23,8 @@
 - [x] **Supabase relancé** : le projet était en pause (HTTP 521) après ~3 mois d'inactivité (offre gratuite = pause après ~1 semaine sans activité) ; relancé via le dashboard (Restore project) → `/auth/v1/health` et `/rest/v1/budget_data` répondent 200
 - [x] Tests Playwright sur le site en ligne — PASS (écran de connexion OK, faux login → "Email ou mot de passe incorrect.", scénario mis de côté + Annuler → dette inchangée, aucune erreur console)
 - [x] Vérifié par l'utilisateur avec son vrai compte : ça marche
-- [ ] `CLAUDE.md` décrit encore l'appli comme sans backend (« 100 % côté client », « Comptes utilisateurs » hors périmètre) alors que les comptes Supabase existent
-- [ ] Optionnel : ping automatique quotidien de Supabase pour éviter la mise en pause
+- [x] `CLAUDE.md` réécrit pour refléter l'état réel : comptes + synchro Supabase, clés synchronisées, alerte pause Supabase, liste des fonctionnalités, période/reset, structure de fichiers, règles de travail (propose, cache-buster, tests avec Supabase simulé)
+- [x] Ping automatique quotidien de Supabase → fait le 2026-12-07 (voir ci-dessus)
 
 > 💡 Si la connexion ne marche plus : tester d'abord `https://pgocmfqnatzsxyihkjra.supabase.co/auth/v1/health` — un 521 = projet Supabase en pause, à relancer depuis le dashboard.
 
