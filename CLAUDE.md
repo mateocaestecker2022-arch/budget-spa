@@ -48,7 +48,7 @@ Alerte               = si Reste à vivre < 0
 | Mon budget | Total charges, reste à vivre, alerte si négatif, graphique de répartition (Chart.js) |
 | Objectifs d'épargne | Plusieurs objectifs long terme (nom + cible), progression à partir de Sous de côté, temps restant estimé via la Capacité d'épargne |
 | Abonnements | Liste dynamique (nom + montant), total inclus dans Total charges |
-| Trading | Liste de gains du mois (nom + montant, clé `budgetInvestments`), « Gagné ce mois » hors Total charges ; « Déjà gagné » (cumul persistant, id `dejaInvesti`) + « Total gagné » ; bloc **Compte de trade** : capital du compte, retrait du mois réparti en € entre Capital perso / De côté / Bourse / Voyage, bouton Appliquer (capital − retrait, De côté → Sous de côté, les 3 autres → cumuls persistants). Le retrait est hors budget salaire : il ne touche ni Total charges ni Reste à vivre |
+| Trading | Liste des comptes de trade (nom + gain du mois, clé `budgetInvestments`) ; « Gagné ce mois » = somme, hors budget salaire (ni Total charges ni Reste à vivre) ; **dispatch du gain** en € entre Capital perso / De côté / Bourse / Voyage, bouton Appliquer (De côté → Sous de côté, les 3 autres → cumuls persistants), dispatch possible en plusieurs fois, jamais au-delà de « Reste à dispatcher » = Gagné ce mois − déjà dispatché (`gainDispatche`) ; « Déjà gagné » (cumul persistant, id `dejaInvesti`) + « Total gagné » |
 | Dette | Dette restante (persistante), remboursement ponctuel, « Remboursé ce mois », correction / annulation d'un remboursement |
 | Prime | Montant ponctuel réparti en € entre Épargne / Sous de côté / Reste à vivre / Dette, bouton Appliquer |
 | Répartition du reste à vivre | Répartition en % entre Sous de côté et Dette, bouton Appliquer, « Mis de côté ce mois » |
@@ -58,9 +58,9 @@ Alerte               = si Reste à vivre < 0
 
 ## Période et réinitialisation
 - La période budgétaire démarre au jour `resetDay` (1 à 28) ; clé de période `YYYY-MM-DD`.
-- Au changement de période, le mois est archivé dans `budgetHistory` ; Sous de côté, Dette restante, Capital du compte de trade et cumuls des retraits sont reportés, Gagné ce mois s'ajoute à Déjà gagné ; comme au reset manuel, seuls les champs de `RESET_IDS` sont remis à zéro, tout le reste (dont les charges fixes) est reporté.
-- Champs remis à zéro (`RESET_IDS`) : salaire, prime et sa répartition, % de répartition, `chargesPonctuelles`, `misDeCoteMois`, retrait du compte de trade et sa répartition.
-- Persistent indépendamment du reset : Sous de côté, Dette restante, Déjà gagné, Capital du compte de trade, cumuls Capital perso / Bourse / Voyage, Abonnements, Gains (carte Trading), Objectifs d'épargne.
+- Au changement de période, le mois est archivé dans `budgetHistory` ; Sous de côté, Dette restante et cumuls Capital perso / Bourse / Voyage sont reportés, Gagné ce mois s'ajoute à Déjà gagné ; comme au reset manuel, seuls les champs de `RESET_IDS` sont remis à zéro, tout le reste (dont les charges fixes) est reporté.
+- Champs remis à zéro (`RESET_IDS`) : salaire, prime et sa répartition, % de répartition, `chargesPonctuelles`, `misDeCoteMois`, dispatch du gain (`tradeMontant*`) et `gainDispatche`.
+- Persistent indépendamment du reset : Sous de côté, Dette restante, Déjà gagné, cumuls Capital perso / Bourse / Voyage, Abonnements, Comptes de trade (carte Trading), Objectifs d'épargne.
 
 ## Exigences non fonctionnelles
 - Recalcul instantané < 100 ms à chaque saisie

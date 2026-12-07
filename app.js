@@ -18,7 +18,7 @@ let subs = [];
 let goals = [];
 let resetDay = 1;
 
-const ids = ['salaire', 'loyer', 'nourriture', 'assurance', 'essence', 'facture', 'autres', 'dejaInvesti', 'tradeCapital', 'tradeRetrait', 'tradeMontantPerso', 'tradeMontantDeCote', 'tradeMontantBourse', 'tradeMontantVoyage', 'cumulPerso', 'cumulBourse', 'cumulVoyage', 'sousDecote', 'detteRestante', 'detteRemboursementExtra', 'chargesPonctuelles', 'misDeCoteMois', 'prime', 'primeMontantEpargne', 'primeMontantSousDecote', 'primeMontantReste', 'primeMontantDette', 'dispatchPctSousDecote', 'dispatchPctDette'];
+const ids = ['salaire', 'loyer', 'nourriture', 'assurance', 'essence', 'facture', 'autres', 'dejaInvesti', 'gainDispatche', 'tradeMontantPerso', 'tradeMontantDeCote', 'tradeMontantBourse', 'tradeMontantVoyage', 'cumulPerso', 'cumulBourse', 'cumulVoyage', 'sousDecote', 'detteRestante', 'detteRemboursementExtra', 'chargesPonctuelles', 'misDeCoteMois', 'prime', 'primeMontantEpargne', 'primeMontantSousDecote', 'primeMontantReste', 'primeMontantDette', 'dispatchPctSousDecote', 'dispatchPctDette'];
 
 const el = {
   salaire:              () => document.getElementById('salaire'),
@@ -196,7 +196,7 @@ function renderInvests() {
   if (invests.length === 0) {
     const p = document.createElement('p');
     p.className = 'subs-empty';
-    p.textContent = 'Aucun gain — ajoute-en un ci-dessous.';
+    p.textContent = 'Aucun compte — ajoute-en un ci-dessous.';
     list.appendChild(p);
     return;
   }
@@ -208,9 +208,9 @@ function renderInvests() {
     const nameInput = document.createElement('input');
     nameInput.type = 'text';
     nameInput.className = 'subs-name';
-    nameInput.placeholder = 'ex: Trade';
+    nameInput.placeholder = 'ex: Compte 1';
     nameInput.value = inv.name;
-    nameInput.setAttribute('aria-label', 'Nom de la source de gain');
+    nameInput.setAttribute('aria-label', 'Nom du compte');
     nameInput.addEventListener('input', () => { inv.name = nameInput.value; saveInvests(); });
 
     const amountInput = document.createElement('input');
@@ -220,13 +220,13 @@ function renderInvests() {
     amountInput.step = '1';
     amountInput.placeholder = 'ex: 100';
     amountInput.value = inv.amount;
-    amountInput.setAttribute('aria-label', 'Montant gagné ce mois (€)');
+    amountInput.setAttribute('aria-label', 'Montant gagné ce mois sur ce compte (€)');
     amountInput.addEventListener('input', () => { inv.amount = amountInput.value; saveInvests(); refresh(); });
 
     const removeBtn = document.createElement('button');
     removeBtn.type = 'button';
     removeBtn.className = 'subs-remove';
-    removeBtn.setAttribute('aria-label', 'Supprimer ce gain');
+    removeBtn.setAttribute('aria-label', 'Supprimer ce compte');
     removeBtn.textContent = '×';
     removeBtn.addEventListener('click', () => {
       invests = invests.filter(i => i.id !== inv.id);
@@ -248,30 +248,37 @@ function addInvest() {
   document.querySelector('#investList .subs-row:last-child .subs-name')?.focus();
 }
 
-// ── Compte de trade : retrait mensuel réparti en 4 (hors budget salaire) ──
+// ── Dispatch du gain du mois (comptes de trade) en 4 (hors budget salaire) ──
 const TRADE_SPLIT_IDS = ['tradeMontantPerso', 'tradeMontantDeCote', 'tradeMontantBourse', 'tradeMontantVoyage'];
 
+// Reste à dispatcher = Gagné ce mois − déjà dispatché ce mois (gainDispatche, remis à zéro chaque mois)
+function resteADispatcher() {
+  return Math.max(0, investTotalAmount() - val('gainDispatche'));
+}
+
 function updateTrade() {
-  const retrait = val('tradeRetrait');
+  const reste   = resteADispatcher();
   const reparti = TRADE_SPLIT_IDS.reduce((s, id) => s + val(id), 0);
   const totalEl = document.getElementById('tradeMontantTotal');
-  totalEl.textContent = `Réparti : ${fmt(reparti)} / ${fmt(retrait)}`;
-  totalEl.classList.toggle('warning', retrait > 0 && reparti !== retrait);
+  totalEl.textContent = `Réparti : ${fmt(reparti)} / ${fmt(reste)}`;
+  totalEl.classList.toggle('warning', reparti > reste || (reparti > 0 && reparti !== reste));
+  document.getElementById('resteADispatcher').textContent = fmt(reste);
 }
 
 function applyTrade() {
-  const retrait = val('tradeRetrait');
   const perso = val('tradeMontantPerso'), deCote = val('tradeMontantDeCote');
   const bourse = val('tradeMontantBourse'), voyage = val('tradeMontantVoyage');
-  if (retrait <= 0 && perso + deCote + bourse + voyage <= 0) return;
+  const reparti = perso + deCote + bourse + voyage;
+  // Jamais plus que ce qui reste à dispatcher
+  if (reparti <= 0 || reparti > resteADispatcher()) return;
 
   const setVal = (id, v) => { document.getElementById(id).value = v || ''; };
-  setVal('tradeCapital', Math.max(0, val('tradeCapital') - retrait));
-  setVal('sousDecote',   val('sousDecote') + deCote);
-  setVal('cumulPerso',   val('cumulPerso') + perso);
-  setVal('cumulBourse',  val('cumulBourse') + bourse);
-  setVal('cumulVoyage',  val('cumulVoyage') + voyage);
-  ['tradeRetrait', ...TRADE_SPLIT_IDS].forEach(id => setVal(id, ''));
+  setVal('sousDecote',    val('sousDecote') + deCote);
+  setVal('cumulPerso',    val('cumulPerso') + perso);
+  setVal('cumulBourse',   val('cumulBourse') + bourse);
+  setVal('cumulVoyage',   val('cumulVoyage') + voyage);
+  setVal('gainDispatche', val('gainDispatche') + reparti);
+  TRADE_SPLIT_IDS.forEach(id => setVal(id, ''));
   refresh();
 }
 
@@ -835,7 +842,7 @@ function restore() {
 }
 
 // ── Réinitialisation du mois ───────────────────────────────────
-const RESET_IDS = ['salaire', 'prime', 'primeMontantEpargne', 'primeMontantSousDecote', 'primeMontantReste', 'primeMontantDette', 'dispatchPctSousDecote', 'dispatchPctDette', 'chargesPonctuelles', 'misDeCoteMois', 'tradeRetrait', 'tradeMontantPerso', 'tradeMontantDeCote', 'tradeMontantBourse', 'tradeMontantVoyage'];
+const RESET_IDS = ['salaire', 'prime', 'primeMontantEpargne', 'primeMontantSousDecote', 'primeMontantReste', 'primeMontantDette', 'dispatchPctSousDecote', 'dispatchPctDette', 'chargesPonctuelles', 'misDeCoteMois', 'gainDispatche', 'tradeMontantPerso', 'tradeMontantDeCote', 'tradeMontantBourse', 'tradeMontantVoyage'];
 
 function reset() {
   RESET_IDS.forEach(id => { document.getElementById(id).value = ''; });
