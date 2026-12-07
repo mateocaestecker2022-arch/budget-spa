@@ -11,6 +11,7 @@
 - [x] **Nouvelle catégorie « Investissement (€) »** dans Mes données (après Factures) : comptée dans Total charges (donc réduit Reste à vivre et Capacité d'épargne), segment rose `#ec4899` dans le graphique, sauvegardée localStorage + Supabase, conservée au changement de mois comme les autres charges fixes ; formule `CLAUDE.md` mise à jour
 - [x] Cache-buster : `app.js?v=16`
 - [x] Tests Playwright en local (Supabase simulé, desktop 1280 + mobile 375) — PASS (2000 − 600 − 120 − 150 → Total charges 870 €, Reste à vivre 1 130 €, segment graphique 150 €, persistance après reload, aucun débordement, aucune erreur console)
+- [x] Commit `616f87f` poussé, GitHub Pages redéployé (`app.js?v=16` servi) — mêmes tests Playwright rejoués sur le site en ligne — PASS
 
 > ⚠️ GitHub désactive les workflows planifiés après 60 jours sans activité sur le dépôt (email envoyé, réactivation en un clic dans l'onglet Actions).
 
