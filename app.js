@@ -18,7 +18,7 @@ let subs = [];
 let goals = [];
 let resetDay = 1;
 
-const ids = ['salaire', 'loyer', 'nourriture', 'assurance', 'essence', 'facture', 'autres', 'dejaInvesti', 'sousDecote', 'detteRestante', 'detteRemboursementExtra', 'chargesPonctuelles', 'misDeCoteMois', 'prime', 'primeMontantEpargne', 'primeMontantSousDecote', 'primeMontantReste', 'primeMontantDette', 'dispatchPctSousDecote', 'dispatchPctDette'];
+const ids = ['salaire', 'loyer', 'nourriture', 'assurance', 'essence', 'facture', 'autres', 'dejaInvesti', 'tradeCapital', 'tradeRetrait', 'tradeMontantPerso', 'tradeMontantDeCote', 'tradeMontantBourse', 'tradeMontantVoyage', 'cumulPerso', 'cumulBourse', 'cumulVoyage', 'sousDecote', 'detteRestante', 'detteRemboursementExtra', 'chargesPonctuelles', 'misDeCoteMois', 'prime', 'primeMontantEpargne', 'primeMontantSousDecote', 'primeMontantReste', 'primeMontantDette', 'dispatchPctSousDecote', 'dispatchPctDette'];
 
 const el = {
   salaire:              () => document.getElementById('salaire'),
@@ -246,6 +246,33 @@ function addInvest() {
   renderInvests();
   refresh();
   document.querySelector('#investList .subs-row:last-child .subs-name')?.focus();
+}
+
+// ── Compte de trade : retrait mensuel réparti en 4 (hors budget salaire) ──
+const TRADE_SPLIT_IDS = ['tradeMontantPerso', 'tradeMontantDeCote', 'tradeMontantBourse', 'tradeMontantVoyage'];
+
+function updateTrade() {
+  const retrait = val('tradeRetrait');
+  const reparti = TRADE_SPLIT_IDS.reduce((s, id) => s + val(id), 0);
+  const totalEl = document.getElementById('tradeMontantTotal');
+  totalEl.textContent = `Réparti : ${fmt(reparti)} / ${fmt(retrait)}`;
+  totalEl.classList.toggle('warning', retrait > 0 && reparti !== retrait);
+}
+
+function applyTrade() {
+  const retrait = val('tradeRetrait');
+  const perso = val('tradeMontantPerso'), deCote = val('tradeMontantDeCote');
+  const bourse = val('tradeMontantBourse'), voyage = val('tradeMontantVoyage');
+  if (retrait <= 0 && perso + deCote + bourse + voyage <= 0) return;
+
+  const setVal = (id, v) => { document.getElementById(id).value = v || ''; };
+  setVal('tradeCapital', Math.max(0, val('tradeCapital') - retrait));
+  setVal('sousDecote',   val('sousDecote') + deCote);
+  setVal('cumulPerso',   val('cumulPerso') + perso);
+  setVal('cumulBourse',  val('cumulBourse') + bourse);
+  setVal('cumulVoyage',  val('cumulVoyage') + voyage);
+  ['tradeRetrait', ...TRADE_SPLIT_IDS].forEach(id => setVal(id, ''));
+  refresh();
 }
 
 function updateInvest(data) {
@@ -785,6 +812,10 @@ function archiveAndReset() {
     document.getElementById('sousDecote').value    = sousDecoteReportee    || '';
     document.getElementById('detteRestante').value = detteRestanteReportee || '';
     document.getElementById('dejaInvesti').value   = dejaInvestiReporte    || '';
+    // Compte de trade : capital et cumuls persistent d'un mois à l'autre
+    ['tradeCapital', 'cumulPerso', 'cumulBourse', 'cumulVoyage'].forEach(id => {
+      document.getElementById(id).value = stored.fields?.[id] || '';
+    });
   } catch {}
 }
 
@@ -802,7 +833,7 @@ function restore() {
 }
 
 // ── Réinitialisation du mois ───────────────────────────────────
-const RESET_IDS = ['salaire', 'prime', 'primeMontantEpargne', 'primeMontantSousDecote', 'primeMontantReste', 'primeMontantDette', 'dispatchPctSousDecote', 'dispatchPctDette', 'chargesPonctuelles', 'misDeCoteMois'];
+const RESET_IDS = ['salaire', 'prime', 'primeMontantEpargne', 'primeMontantSousDecote', 'primeMontantReste', 'primeMontantDette', 'dispatchPctSousDecote', 'dispatchPctDette', 'chargesPonctuelles', 'misDeCoteMois', 'tradeRetrait', 'tradeMontantPerso', 'tradeMontantDeCote', 'tradeMontantBourse', 'tradeMontantVoyage'];
 
 function reset() {
   RESET_IDS.forEach(id => { document.getElementById(id).value = ''; });
@@ -816,6 +847,7 @@ function refresh() {
   updateDOM(data);
   updatePrime(data);
   updateInvest(data);
+  updateTrade();
   updateGoal(data);
   updateDispatch(data);
   updateChart(data);
@@ -1049,6 +1081,7 @@ document.addEventListener('DOMContentLoaded', () => {
   el.btnReset().addEventListener('click',             reset);
   el.btnAddSub().addEventListener('click',            addSub);
   document.getElementById('btnAddInvest').addEventListener('click', addInvest);
+  document.getElementById('btnAppliquerTrade').addEventListener('click', applyTrade);
   el.btnAppliquerDette().addEventListener('click',    applyDebtPayment);
   document.getElementById('btnAnnulerRemboursement').addEventListener('click', annulerRemboursement);
   el.btnAppliquerDispatch().addEventListener('click', applyDispatch);

@@ -17,6 +17,9 @@
 - [x] Cache-buster : `app.js?v=17`, `style.css?v=5`
 - [x] Tests Playwright en local (Supabase simulé, 1280 + 375) — 24/24 PASS (ajout/suppression placements, totaux 150 / 2 150 €, Total charges 870 €, graphique, persistance + état replié, migration ancien champ, report Déjà investi 1 000 + 200 → 1 200 au changement de période, aucun débordement, aucune erreur console)
 - [x] Commit `39f448b` poussé, GitHub Pages redéployé (`app.js?v=17`, `style.css?v=5`) — 24/24 PASS rejoués sur le site en ligne
+- [x] **Bloc « Compte de trade »** dans la carte Investissement : Capital du compte de trade (`tradeCapital`), Retrait ce mois (`tradeRetrait`) réparti en € entre Capital perso / De côté / Bourse / Voyage (`tradeMontant*`, « Réparti : X / Y » en orange si ≠), bouton « Appliquer le retrait » → capital − retrait, De côté → Sous de côté, Capital perso / Bourse / Voyage → cumuls persistants éditables (`cumulPerso/Bourse/Voyage`), champs du retrait vidés. Hors budget salaire (Total charges / Reste à vivre inchangés). Capital + cumuls reportés au changement de période et conservés au reset manuel ; retrait dans `RESET_IDS`
+- [x] Cache-buster : `app.js?v=18`
+- [x] Tests Playwright en local (1280 + 375) — 24/24 PASS (avertissement réparti ≠ retrait, apply 5000 − 1000 → 4000, Sous de côté 500 + 300, cumuls, 2e retrait cumulé, Total charges / Reste à vivre inchangés, persistance, changement de période, reset manuel, aucun débordement, aucune erreur console) + non-régression carte Investissement 24/24 PASS
 - [ ] **Bug existant signalé, non corrigé (attente accord)** : au changement automatique de période, les charges fixes (loyer, nourriture, factures…) repartent vides — seuls Sous de côté / Dette restante / Déjà investi sont reportés
 
 > ⚠️ GitHub désactive les workflows planifiés après 60 jours sans activité sur le dépôt (email envoyé, réactivation en un clic dans l'onglet Actions).

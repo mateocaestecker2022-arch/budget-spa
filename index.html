@@ -283,6 +283,54 @@
             <span class="result-label">Total investi</span>
             <span class="result-value" id="investTotalDisplay">0 €</span>
           </div>
+
+          <h3 class="section-label">Compte de trade</h3>
+          <div class="form-group">
+            <label for="tradeCapital">Capital du compte de trade (€)</label>
+            <input type="number" id="tradeCapital" min="0" step="1" placeholder="ex: 5000" />
+          </div>
+          <div class="form-group">
+            <label for="tradeRetrait">Retrait ce mois (€)</label>
+            <input type="number" id="tradeRetrait" min="0" step="1" placeholder="ex: 1000" />
+          </div>
+
+          <div class="prime-split-grid">
+            <div class="form-group">
+              <label for="tradeMontantPerso">Capital perso</label>
+              <input type="number" id="tradeMontantPerso" min="0" step="1" placeholder="ex: 300" />
+            </div>
+            <div class="form-group">
+              <label for="tradeMontantDeCote">De côté</label>
+              <input type="number" id="tradeMontantDeCote" min="0" step="1" placeholder="ex: 300" />
+            </div>
+            <div class="form-group">
+              <label for="tradeMontantBourse">Bourse</label>
+              <input type="number" id="tradeMontantBourse" min="0" step="1" placeholder="ex: 200" />
+            </div>
+            <div class="form-group">
+              <label for="tradeMontantVoyage">Voyage</label>
+              <input type="number" id="tradeMontantVoyage" min="0" step="1" placeholder="ex: 200" />
+            </div>
+          </div>
+
+          <p class="prime-montant-total" id="tradeMontantTotal">Réparti : 0 € / 0 €</p>
+          <button class="btn-apply-prime" id="btnAppliquerTrade" type="button">Appliquer le retrait</button>
+
+          <h3 class="section-label">Cumuls des retraits</h3>
+          <div class="prime-split-grid">
+            <div class="form-group">
+              <label for="cumulPerso">Capital perso (€)</label>
+              <input type="number" id="cumulPerso" min="0" step="1" placeholder="0" />
+            </div>
+            <div class="form-group">
+              <label for="cumulBourse">Bourse (€)</label>
+              <input type="number" id="cumulBourse" min="0" step="1" placeholder="0" />
+            </div>
+            <div class="form-group">
+              <label for="cumulVoyage">Voyage (€)</label>
+              <input type="number" id="cumulVoyage" min="0" step="1" placeholder="0" />
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -365,6 +413,6 @@
 
   </main>
 
-  <script src="app.js?v=17"></script>
+  <script src="app.js?v=18"></script>
 </body>
 </html>
