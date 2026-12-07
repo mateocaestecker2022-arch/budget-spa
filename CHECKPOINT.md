@@ -27,6 +27,7 @@
 - [x] Commit `a293e2d` poussé, `app.js?v=20` servi en ligne — tous les tests rejoués sur le site en ligne — PASS
 - [x] **Dispatch du gain du mois** (clarification utilisateur : « un total de ce que j'ai fait avec les comptes ce mois, puis dispatch où je veux ») : la liste = comptes de trade (« + Ajouter un compte ») ; **Gagné ce mois** = somme ; le dispatch Capital perso / De côté / Bourse / Voyage part directement de ce total (champs « Capital du compte de trade » et « Retrait ce mois » retirés) ; nouveau compteur caché `gainDispatche` (RESET_IDS) → « Reste à dispatcher » = Gagné ce mois − déjà dispatché ; dispatch en plusieurs fois, refusé si > reste ; ordre de la carte : comptes → Gagné ce mois → dispatch → Reste à dispatcher → Cumuls → Déjà gagné → Total gagné. Aucune formule impérative modifiée. Cache-buster `app.js?v=21`
 - [x] Tests Playwright en local (1280 + 375) — 29/29 PASS (somme des comptes 800 + 200, sur-dispatch refusé, dispatch partiel puis complet, Sous de côté / cumuls, Total charges / Reste à vivre inchangés, persistance, changement de période : Déjà gagné + cumuls reportés, déjà dispatché remis à zéro, aucun débordement, aucune erreur console) + non-régression carte 24/24 et report charges fixes 7/7
+- [x] Commit `d91f952` poussé, `app.js?v=21` servi en ligne — tous les tests rejoués sur le site en ligne — PASS
 
 > ⚠️ GitHub désactive les workflows planifiés après 60 jours sans activité sur le dépôt (email envoyé, réactivation en un clic dans l'onglet Actions).
 
